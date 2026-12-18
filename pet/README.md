@@ -75,3 +75,10 @@ that, the least used animation goes first, the longest unused among equals.
 - `hooks/ui/`: the sprite and each place's drawing
 - `hooks/dialog/`: the settings dialog's drawing and actions
 - `hooks/commands.ts`, `hooks/activation.ts`
+
+## Token use
+
+Each moment costs a short `haiku` call to pick an animation (at most every 12
+seconds), and a `sonnet` call when none fits; drawing a pet is one larger
+`sonnet` call. A full cache makes new drawings rare; `/pet hide` stops the
+calls. See the top-level README for the numbers.
