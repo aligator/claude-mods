@@ -24,6 +24,16 @@ for the fullscreen layout. `/matrix` toggles it; it calls no model. See
 /plugin install matrix --marketplace aligator/claude-pet
 ```
 
+## limits
+
+Your 5-hour and weekly usage limits as gradient bars in the status line, with
+the time to each reset. `/limits` toggles it; it calls no model. See
+[limits/README.md](limits/README.md).
+
+```
+/plugin install limits --marketplace aligator/claude-pet
+```
+
 ## Token use
 
 The pet calls the model on your account, so it costs tokens on top of your

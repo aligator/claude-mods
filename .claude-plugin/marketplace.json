@@ -11,6 +11,10 @@
     {
       "name": "matrix",
       "source": "./matrix"
+    },
+    {
+      "name": "limits",
+      "source": "./limits"
     }
   ]
 }

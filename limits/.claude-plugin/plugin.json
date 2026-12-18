@@ -1,0 +1,7 @@
+{
+  "name": "limits",
+  "version": "0.1.0",
+  "description": "Your 5-hour and weekly usage limits as gradient bars in the status line",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}
