@@ -4,7 +4,7 @@ import { startPets } from './activation'
 import { runPetCommand } from './commands'
 import { DIALOG_PANE, PET_PANE, TICK_MS } from './config'
 import { dialogTree } from './dialog/draw'
-import { checkIdle, noteMoment } from './director/director'
+import { checkIdle, endTurn, noteMoment } from './director/director'
 import { done, greeting, listening, trouble, working } from './director/moments'
 import { beat } from './stage/player'
 import { strollerView, viewAt } from './stage/view'
@@ -53,6 +53,10 @@ export const register: Register = on => {
   })
 
   on('turn.complete', async ($, e, next) => {
+    if (e.agentId === undefined) {
+      await endTurn($)
+    }
+
     if (e.agentId === undefined && e.reason === 'answer' && !e.isAborted) {
       await noteMoment($, done(e.answer, e.durationMs))
     }

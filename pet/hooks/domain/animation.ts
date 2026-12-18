@@ -1,4 +1,4 @@
-import type { CatalogEntry, Palette, PetAnimation, PetFigure } from '../../types'
+import type { CatalogEntry, Grid, Palette, PetAnimation, PetFigure } from '../../types'
 import { LIMITS, PLAY_MAX_MS, PLAY_MIN_MS } from '../config'
 import { cleanPalette, normalizeGrid, sizeOf } from './pixels'
 
@@ -88,4 +88,25 @@ export function toEntry(animation: PetAnimation, uses: number, lastUsedAt: numbe
 /** The entry to evict first: the least used, then the longest unused. */
 export function leastValuable(entries: readonly CatalogEntry[]): CatalogEntry | undefined {
   return [...entries].sort((one, other) => one.uses - other.uses || one.lastUsedAt - other.lastUsedAt)[0]
+}
+
+/**
+ * How much an animation moves: the cells that change from each frame to the
+ * next around its loop, on average, as a share of the figure's drawn pixels.
+ * A single frame is a pose, measured against the figure itself.
+ */
+export function motionOf(frames: readonly Grid[], figure: Grid): number {
+  const loop = frames.length > 1 ? frames : [figure, ...frames]
+  const drawn = figure.join('').replace(/\./g, '').length
+  const changes = loop.map((frame, index) => changedCells(frame, loop[(index + 1) % loop.length] ?? frame))
+  const average = changes.reduce((sum, count) => sum + count, 0) / Math.max(1, changes.length)
+
+  return average / Math.max(1, drawn)
+}
+
+function changedCells(from: Grid, to: Grid): number {
+  return from.reduce(
+    (count, row, y) => count + [...row].filter((cell, x) => cell !== (to[y] ?? '')[x]).length,
+    0,
+  )
 }

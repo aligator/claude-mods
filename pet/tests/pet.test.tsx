@@ -106,18 +106,45 @@ function scriptedModel(on: On, answers: Answers) {
 /** A model that never asks for a new animation. */
 const QUIET: Answers = { select: () => ({ action: 'reuse', id: 'none', brief: '', say: '' }), generate: () => ({}) }
 
-function wave(description: string) {
-  const frame = (row: string) => ['.b........b.', row, ...Array.from({ length: 8 }, () => 'bbbbbbbbbbbb')]
+/** A generator's answer: a block of its own color swaying left and right, plain to see. */
+function wave(description: string, color = '#ff3366', tags = ['happy']) {
+  const frame = (row: string) => Array.from({ length: 10 }, () => row)
 
   return {
     description,
-    tags: ['happy'],
+    tags,
     fps: 4,
     loops: 2,
-    extraColors: [{ key: 'h', color: '#ff3366' }],
-    frames: [frame('.bh......hb.'), frame('.bbbbbbbbbb.')],
+    extraColors: [{ key: 'h', color }],
+    frames: [frame('hhhhhh......'), frame('......hhhhhh')],
   }
 }
+
+/** A cached animation as the cache keeps it on disk, and its catalog entry. */
+function cache(files: Map<string, string>, id: string, color: string, tags: string[], uses = 3) {
+  const { description, fps, loops, frames } = wave(id, color, tags)
+  const animation = { id, description, tags, fps, loops, palette: { h: color }, frames, createdAt: 0 }
+  files.set(`${PETS}/pixel/animations/${id}.json`, JSON.stringify(animation))
+
+  return { id, description, tags, uses, lastUsedAt: 0 }
+}
+
+/** Whether the pet beside the prompt shows `color` now. */
+async function showsColor($: Parameters<TestBody>[0], color: string): Promise<boolean> {
+  const ui = await $.ui.mount({ ...BESIDE, surface: 'terminal' })
+  const texts = await ui.findAll({ type: 'Text' })
+  await ui.unmount()
+
+  return texts.some(found => [found.props.color, found.props.backgroundColor].includes(color))
+}
+
+/** The engine beneath a turn: a tool call that runs, and the turn's end. */
+function turnEngine(on: On) {
+  on('tool.call', () => ({ result: 'ok', text: 'ok' }) as never)
+  on('turn.complete', (_, e) => ({ text: e.answer }))
+}
+
+const endOfTurn = { answer: 'Done.', durationMs: 20_000, isAborted: false, turnId: 't1', reason: 'answer' } as const
 
 async function start($: Parameters<TestBody>[0], on: On) {
   on('command.register', () => ({ value: { command: 'pet' } }))
@@ -194,29 +221,41 @@ test('a renamed pet keeps its folder, is listed and found by its new name', asyn
 })
 
 describe('the animation cache', () => {
-  test('a moment no cached animation fits draws a new one; a fitting one is reused', async ($, on) => {
+  test('a moment no cached animation fits draws a new one; a fitting one is reused, never twice running', async ($, on) => {
     const clock = mock.clock(on, { now: 1_000 })
     mock.store(on)
     const files = memoryFs(on)
     let selection: Reply = { action: 'create', id: '', brief: 'waves hello', say: '' }
-    const asked = scriptedModel(on, { select: () => selection, generate: () => wave('waves hello') })
+    let drawing = wave('waves hello')
+    const asked = scriptedModel(on, { select: () => selection, generate: () => drawing })
+    const choicesAsked = () => asked.prompts.filter(prompt => prompt.includes('Animations to choose from'))
     await start($, on)
     await clock.settle()
 
     const [created] = catalogOf(files).entries
     expect(asked).toMatchObject({ select: 1, generate: 1, design: 0 })
     expect(created?.uses).toBe(1)
+    expect(choicesAsked()[0]).toContain('only 0 animations so far: ask for a new one')
 
     const ui = await $.ui.mount({ ...BESIDE, surface: 'terminal' })
     expect(await ui.find({ type: 'Text', text: /▀/ })).toBeDefined()
     await ui.unmount()
 
-    selection = { action: 'reuse', id: created?.id ?? '', brief: '', say: '' }
+    selection = { action: 'create', id: '', brief: 'spins', say: '' }
+    drawing = wave('spins around', '#33ff99')
     await $.command.run({ ...RUN, args: 'pat' })
     await clock.settle()
 
-    expect(asked).toMatchObject({ select: 2, generate: 1, design: 0 })
-    expect(catalogOf(files).entries[0]?.uses).toBe(2)
+    expect(choicesAsked()[1]).not.toContain(created?.id ?? '-')
+    expect(asked).toMatchObject({ select: 2, generate: 2 })
+
+    selection = { action: 'reuse', id: created?.id ?? '', brief: '', say: '' }
+    await $.command.run({ ...RUN, args: 'feed' })
+    await clock.settle()
+
+    expect(choicesAsked()[2]).toContain(created?.id ?? '-')
+    expect(asked).toMatchObject({ select: 3, generate: 2 })
+    expect(catalogOf(files).entries.find(entry => entry.id === created?.id)?.uses).toBe(2)
   })
 
   test('past 20 animations the least used goes first', async ($, on) => {
@@ -258,6 +297,80 @@ describe('the animation cache', () => {
     await clock.settle()
 
     expect(catalogOf(files).entries).toHaveLength(0)
+  })
+
+  test('a drawing that barely moves is asked for once more, then dropped', async ($, on) => {
+    const clock = mock.clock(on, { now: 1_000 })
+    mock.store(on)
+    const files = memoryFs(on)
+    const still = wave('stares')
+    const asked = scriptedModel(on, {
+      select: () => ({ action: 'create', id: '', brief: 'stares', say: '' }),
+      generate: () => ({ ...still, frames: [still.frames[0], still.frames[0]] }),
+    })
+    await start($, on)
+    await clock.settle()
+
+    expect(asked.generate).toBe(2)
+    expect(asked.prompts.at(-1)).toContain('barely moved')
+    expect(catalogOf(files).entries).toHaveLength(0)
+  })
+})
+
+describe('how often the pet moves', () => {
+  test('while nothing happens it fidgets with an animation it has, awake ones only, asking no model', async ($, on) => {
+    const clock = mock.clock(on, { now: 1_000 })
+    mock.store(on)
+    const files = memoryFs(on)
+    const entries = [cache(files, 'naps', '#3366ff', ['sleeping']), cache(files, 'stretches', '#33ff99', ['idle'])]
+    files.set(`${PETS}/pixel/animations/index.json`, JSON.stringify({ entries }))
+    const asked = scriptedModel(on, QUIET)
+    await start($, on)
+    await clock.settle()
+    const modelCalls = asked.select + asked.generate
+
+    const seen = new Set<string>()
+
+    for (let second = 0; second < 95; second += 1) {
+      await clock.advance(1_000)
+
+      for (const color of ['#33ff99', '#3366ff']) {
+        if (await showsColor($, color)) {
+          seen.add(color)
+        }
+      }
+    }
+
+    expect([...seen]).toEqual(['#33ff99'])
+    expect(asked.select + asked.generate).toBe(modelCalls)
+    expect(catalogOf(files).entries.map(entry => entry.uses)).toEqual([3, 3])
+  })
+
+  test('an animation for the work plays on while the turn lasts, and stops with it', async ($, on) => {
+    const clock = mock.clock(on, { now: 1_000 })
+    mock.store(on)
+    memoryFs(on)
+    turnEngine(on)
+    let selection: Reply = QUIET.select()
+    let drawing: Reply = {}
+    const asked = scriptedModel(on, { select: () => selection, generate: () => drawing })
+    await start($, on)
+    await clock.settle()
+    await clock.advance(6_000)
+
+    selection = { action: 'create', id: '', brief: 'types along', say: '' }
+    drawing = wave('types along', '#33ff99')
+    await $.tool.call({ tool: 'Bash', command: 'ls' })
+    await clock.settle()
+    expect(asked.generate).toBe(2)
+
+    await clock.advance(20_000)
+    expect(await showsColor($, '#33ff99')).toBe(true)
+
+    drawing = {}
+    await $.turn.complete({ ...endOfTurn })
+    await clock.advance(1_000)
+    expect(await showsColor($, '#33ff99')).toBe(false)
   })
 })
 

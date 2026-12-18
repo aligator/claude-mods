@@ -29,7 +29,19 @@ export const DESIGN_TIMEOUT_MS = 120_000
 export const MODEL_TIMEOUT_MS = 45_000
 
 /** How often a calm change of context may ask for a new animation. */
-export const DIRECT_COOLDOWN_MS = 12_000
+export const DIRECT_COOLDOWN_MS = 5_000
+/** Below this many cached animations the selector leans towards drawing new ones. */
+export const VARIETY_TARGET = 10
+/** The least share of the figure that must change from frame to frame, on average. */
+export const MIN_MOTION = 0.08
+/** A drawing too still to see is asked for this many times in all. */
+export const GENERATE_ATTEMPTS = 2
+
+/** Now and then, while nothing happens, the pet plays a cached animation: no model call. */
+export const FIDGET_MIN_MS = 30_000
+export const FIDGET_MAX_MS = 90_000
+/** An animation held while its moment lasts ends after this at the latest. */
+export const HOLD_MAX_MS = 10 * 60_000
 
 export const TICK_MS = 250
 export const IDLE_BOB_MS = 2_000

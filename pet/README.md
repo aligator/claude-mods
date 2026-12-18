@@ -65,6 +65,15 @@ it from the base figure and the moment's context. The cache keeps 20; past
 that, the least used animation goes first, the longest unused among equals.
 `/pet animations` lists them, `/pet clear` empties the cache.
 
+- **Variety**: the animation just played is never offered again at once, and
+  while a pet has fewer than 10 animations the selector leans towards new ones.
+- **Plain motion**: a drawing in which less than 8% of the figure changes from
+  frame to frame is asked for once more, then dropped.
+- **Lasting moments**: an animation for a turn at work, or for sleep, plays on
+  until the turn ends or the pet wakes (10 minutes at most).
+- **Fidgets**: while nothing happens, every 30 to 90 seconds the pet plays one
+  of its cached animations, never a sleepy one while awake. This asks no model.
+
 ## Code
 
 - `hooks/register.tsx`: wiring of events, clock, command and drawing
@@ -78,7 +87,7 @@ that, the least used animation goes first, the longest unused among equals.
 
 ## Token use
 
-Each moment costs a short `haiku` call to pick an animation (at most every 12
+Each moment costs a short `haiku` call to pick an animation (at most every 5
 seconds), and a `sonnet` call when none fits; drawing a pet is one larger
-`sonnet` call. A full cache makes new drawings rare; `/pet hide` stops the
+`sonnet` call; fidgets cost nothing. A full cache makes new drawings rare; `/pet hide` stops the
 calls. See the top-level README for the numbers.

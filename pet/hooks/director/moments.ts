@@ -9,7 +9,20 @@ const TELLING_FIELDS = ['description', 'command', 'file_path', 'path', 'pattern'
 
 const clip = (text: string) => text.replace(/\s+/g, ' ').trim().slice(0, LIMITS.detail)
 
+/** Moments that last: an animation for one plays on until the moment is over. */
+const LASTING: ReadonlySet<MomentKind> = new Set(['listening', 'working', 'sleeping'])
+
+/** Moments of one turn: the pet listening, then watching the work. */
+const TURN: ReadonlySet<MomentKind> = new Set(['listening', 'working'])
+
 export const isUrgent = (moment: Moment) => URGENT.has(moment.kind)
+export const isLasting = (kind: MomentKind) => LASTING.has(kind)
+export const isOfTurn = (kind: MomentKind) => TURN.has(kind)
+
+/** Whether an animation held for a `held` moment still fits a moment of `kind`. */
+export function lastsThrough(held: MomentKind, kind: MomentKind): boolean {
+  return held === kind || (isOfTurn(held) && isOfTurn(kind))
+}
 
 /** Two moments with one key look alike: a calm one of the same key asks for nothing new. */
 export function momentKey(moment: Moment): string {

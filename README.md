@@ -40,11 +40,13 @@ The pet calls the model on your account, so it costs tokens on top of your
 session:
 
 - **Choosing an animation**: a short `haiku` call (up to 300 output tokens) at
-  most every 12 seconds, when something happens (a prompt, a tool call, an
+  most every 5 seconds, when something happens (a prompt, a tool call, an
   error, a finished turn), unless the same moment repeats.
 - **Drawing a new animation**: a `sonnet` call (up to 4,000 output tokens) only
-  when no cached animation fits. This is most frequent with a new pet and
-  becomes rare once its cache (20 animations) has filled.
+  when no cached animation fits, plus one retry if the drawing barely moves.
+  This is most frequent with a new pet, which is nudged towards new drawings
+  until it has 10, and becomes rare once its cache (20 animations) has filled.
+- **Fidgets** while nothing happens replay cached animations and cost nothing.
 - **Drawing a pet**: a `sonnet` call (up to 8,000 output tokens, retried once
   if it fails) for `/pet new`, `/pet look` and `/pet regenerate`, which redraws
   every pet.

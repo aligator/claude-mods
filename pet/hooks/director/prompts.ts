@@ -1,5 +1,5 @@
 import type { CatalogEntry, Moment, PetFigure } from '../../types'
-import { LIMITS } from '../config'
+import { LIMITS, VARIETY_TARGET } from '../config'
 import { sizeOf } from '../domain/pixels'
 
 /** The selector's answer: reuse a cached animation, or ask for a new one. */
@@ -55,17 +55,27 @@ export function selectionSystem(figure: PetFigure): string {
     `You direct the animations of ${figure.name}, a small pixel-art pet beside a coding chat.`,
     `Its personality: ${figure.personality || 'friendly'}.`,
     'Given what is happening now and the animations already drawn, choose one that fits the moment',
-    '(action "reuse" with its id), or, when none fits well, ask for a new one (action "create" with',
-    'a one-sentence brief of what the pet should do, based on what is going on). Prefer reuse when',
-    'an animation fits reasonably; leave the unused field an empty string.',
+    '(action "reuse" with its id), or, when none fits, ask for a new one (action "create" with',
+    'a one-sentence brief of what the pet should do, based on what is going on). The request says',
+    'how keen to be on new ones. Leave the unused field an empty string.',
     `"say" is an optional remark in character, at most 12 words, in the user's language, never`,
     'advice or code; leave it empty more often than not.',
     'Answer with JSON only: {"action","id","brief","say"}.',
   ].join(' ')
 }
 
-export function selectionPrompt(moment: Moment, catalog: readonly CatalogEntry[]): string {
-  return `Now (${moment.kind}): ${moment.detail}\n\nAnimations already drawn:\n${catalogLines(catalog)}`
+/**
+ * What the selector sees: the moment, and the animations it may choose,
+ * which leave out the one just played so the pet does not repeat itself.
+ * While the pet has few animations it is asked to draw new ones more often.
+ */
+export function selectionPrompt(moment: Moment, choices: readonly CatalogEntry[], cached: number): string {
+  const leaning =
+    cached < VARIETY_TARGET
+      ? `The pet has only ${cached} animations so far: ask for a new one unless one fits this moment well.`
+      : 'Reuse one when it fits reasonably.'
+
+  return `Now (${moment.kind}): ${moment.detail}\n\nAnimations to choose from:\n${catalogLines(choices)}\n\n${leaning}`
 }
 
 export function generationSystem(figure: PetFigure): string {
@@ -83,6 +93,8 @@ export function generationSystem(figure: PetFigure): string {
     `is a palette key: the figure's (${legend}) or up to ${LIMITS.extraColors} extra colors you`,
     'define as {"key","color"} with one new character and #rrggbb.',
     `Draw 2 to 6 frames that loop smoothly; fps from 1 to ${LIMITS.fps}; loops from 1 to ${LIMITS.loops}.`,
+    'Make the motion plain to see: from one frame to the next change a good part of the figure (a',
+    'tenth of it or more), by moving it, its limbs or its head, so it never reads as a still picture.',
     'Give a short description of what the animation shows and a few lowercase tags for when it',
     'fits. Answer with JSON only: {"description","tags","fps","loops","extraColors","frames"}.',
   ].join(' ')
@@ -100,6 +112,11 @@ export function generationPrompt(figure: PetFigure, brief: string, moment: Momen
     `Animate: ${brief}`,
     `Context (${moment.kind}): ${moment.detail}`,
   ].join('\n')
+}
+
+/** Sent with a second try when a drawing barely moved. */
+export function tooStill(motion: number): string {
+  return `\n\nYour last drawing barely moved: only ${Math.round(motion * 100)}% of the figure changed between frames. Draw it again with clearly bigger motion.`
 }
 
 /** The JSON object in a model's reply, whether or not the schema held it to JSON alone. */

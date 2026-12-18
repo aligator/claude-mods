@@ -88,7 +88,13 @@ export type DialogState = {
   status: string | null
 }
 
-export type Playback = { animation: PetAnimation; startedAt: number; endsAt: number }
+export type Playback = {
+  animation: PetAnimation
+  startedAt: number
+  endsAt: number
+  /** The moment it plays on through, past `endsAt`, until that moment is over. */
+  heldFor?: MomentKind
+}
 
 export type PetSpeech = { text: string; until: number }
 
