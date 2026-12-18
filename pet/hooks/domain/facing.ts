@@ -7,9 +7,9 @@ import type { Facing } from '../../types'
  */
 
 export const FACINGS: Record<Facing, string> = {
-  right: 'mot høyre',
-  left: 'mot venstre',
-  front: 'mot deg (forfra)',
+  right: 'right',
+  left: 'left',
+  front: 'you (from the front)',
 }
 
 export const DEFAULT_FACING: Facing = 'right'

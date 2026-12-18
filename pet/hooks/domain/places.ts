@@ -1,12 +1,12 @@
 import type { PetSettings, Place, StrollLayer } from '../../types'
 
 export const PLACES: Record<Place, string> = {
-  beside: 'ved siden av prompten',
-  band: 'båndet over prompten',
-  pane: 'eget sidepanel',
-  reply: 'avatar foran svarene',
-  spinner: 'i spinner-linjen',
-  underlay: 'går rundt i bakgrunnen',
+  beside: 'beside the prompt',
+  band: 'in the band above the prompt',
+  pane: 'in its own side pane',
+  reply: 'as an avatar before the replies',
+  spinner: 'in the spinner line',
+  underlay: 'strolling in the background',
 }
 
 export const PLACE_KEYS = Object.keys(PLACES) as Place[]
@@ -16,8 +16,8 @@ export const PLACE_KEYS = Object.keys(PLACES) as Place[]
  * In front: over the text, in the rows above the prompt a float may reach.
  */
 export const STROLL_LAYERS: Record<StrollLayer, string> = {
-  behind: 'bak teksten (hele vinduet)',
-  front: 'foran teksten (over prompten)',
+  behind: 'behind the text (the whole window)',
+  front: 'in front of the text (above the prompt)',
 }
 
 export function isStrollLayer(value: string): value is StrollLayer {

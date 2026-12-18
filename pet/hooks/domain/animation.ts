@@ -1,4 +1,4 @@
-import type { CatalogEntry, Grid, Palette, PetAnimation, PetFigure } from '../../types'
+import type { CatalogEntry, Grid, MomentKind, Palette, PetAnimation, PetFigure } from '../../types'
 import { LIMITS, PLAY_MAX_MS, PLAY_MIN_MS } from '../config'
 import { cleanPalette, normalizeGrid, sizeOf } from './pixels'
 
@@ -6,9 +6,6 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) =>
   typeof value === 'number' && Number.isFinite(value)
     ? Math.min(max, Math.max(min, Math.round(value)))
     : fallback
-
-const strings = (value: unknown): string[] =>
-  Array.isArray(value) ? value.filter(item => typeof item === 'string') : []
 
 function slug(text: string): string {
   return (
@@ -41,7 +38,12 @@ function extraPalette(raw: unknown, figure: PetFigure): Palette {
  * An animation of the figure from a generator's raw answer, every frame held
  * to the figure's size and palette; undefined when nothing drawable is left.
  */
-export function parseAnimation(raw: unknown, figure: PetFigure, now: number): PetAnimation | undefined {
+export function parseAnimation(
+  raw: unknown,
+  figure: PetFigure,
+  moment: MomentKind,
+  now: number,
+): PetAnimation | undefined {
   if (typeof raw !== 'object' || raw === null) {
     return undefined
   }
@@ -63,7 +65,7 @@ export function parseAnimation(raw: unknown, figure: PetFigure, now: number): Pe
   return {
     id: `${slug(description)}-${suffix()}`,
     description: description.slice(0, 200),
-    tags: strings(answer.tags).map(tag => tag.toLowerCase().slice(0, 24)).slice(0, 8),
+    moment,
     fps: clamp(answer.fps, 1, LIMITS.fps, 3),
     loops: clamp(answer.loops, 1, LIMITS.loops, 2),
     palette,
@@ -80,9 +82,9 @@ export function playDuration(animation: PetAnimation): number {
 }
 
 export function toEntry(animation: PetAnimation, uses: number, lastUsedAt: number): CatalogEntry {
-  const { id, description, tags } = animation
+  const { id, description, moment } = animation
 
-  return { id, description, tags, uses, lastUsedAt }
+  return { id, description, moment, uses, lastUsedAt }
 }
 
 /** The entry to evict first: the least used, then the longest unused. */

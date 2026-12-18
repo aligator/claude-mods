@@ -16,126 +16,126 @@ import { petsRoot } from './storage/files'
 import { findPet, listPetSummaries } from './storage/pets'
 
 const HELP = [
-  '/pet                         åpne innstillingene',
-  '/pet pat                     klapp kjæledyret',
-  '/pet feed                    gi det mat',
-  '/pet list                    vis alle kjæledyr',
-  '/pet new <navn> <utseende>   tegn et nytt etter beskrivelsen og bytt til det',
-  '/pet use <navn>              bytt kjæledyr',
-  '/pet name <navn>             gi det aktive et nytt navn',
-  '/pet personality <tekst>     beskriv personligheten',
-  '/pet look <utseende>         tegn det aktive på nytt (animasjonene tømmes)',
-  '/pet facing [left|right|front] hvilken vei figuren ser (for å gå riktig vei)',
-  '/pet regenerate [navn]       tegn ett eller alle på nytt fra beskrivelsen',
-  '/pet animations              vis animasjonene i cachen',
-  '/pet clear                   tøm cachen',
-  '/pet chat <0-100>            hvor ofte det sier noe (0 = aldri)',
-  `/pet place [sted]            hvor det vises (${PLACE_KEYS.join(', ')})`,
-  '/pet layer [behind|front]    går bak eller foran teksten i bakgrunnen',
-  '/pet hide | show             skjul eller vis det',
-  '/pet status                  vis det aktive kjæledyret',
+  '/pet                           open the settings',
+  '/pet pat                       pat your pet',
+  '/pet feed                      give it a treat',
+  '/pet list                      list all pets',
+  '/pet new <name> <look>         draw a new one from a description and switch to it',
+  '/pet use <name>                switch pets',
+  '/pet name <name>               rename the active pet',
+  '/pet personality <text>        describe its personality',
+  '/pet look <look>               draw the active pet anew (its animations are cleared)',
+  '/pet facing [left|right|front] which way the figure looks (so it walks the right way)',
+  '/pet regenerate [name]         draw one or all pets anew from their description',
+  '/pet animations                list the cached animations',
+  '/pet clear                     clear the cache',
+  '/pet chat <0-100>              how often it says something (0 = never)',
+  `/pet place [place]             where it shows (${PLACE_KEYS.join(', ')})`,
+  '/pet layer [behind|front]      strolls behind or in front of the text',
+  '/pet hide | show               hide or show it',
+  '/pet status                    show the active pet',
 ].join('\n')
 
 async function onDialog($: EngineInterface): Promise<string> {
   await openDialog($)
 
-  return 'Innstillingene er åpne. Esc lukker.'
+  return 'Settings are open. Esc closes them.'
 }
 
 async function onPat($: EngineInterface, pet: ActivePet): Promise<string> {
   await noteMoment($, petted())
 
-  return `Du klapper ${pet.figure.name}.`
+  return `You pat ${pet.figure.name}.`
 }
 
 async function onFeed($: EngineInterface, pet: ActivePet): Promise<string> {
   await noteMoment($, fed())
 
-  return `${pet.figure.name} får en godbit.`
+  return `${pet.figure.name} gets a treat.`
 }
 
 async function onList($: EngineInterface, pet: ActivePet): Promise<string> {
   const pets = await listPetSummaries($)
   const lines = pets.map(({ slug, name }) => `${slug === pet.slug ? '*' : ' '} ${name} (${slug})`)
 
-  return `Kjæledyr i ${await petsRoot($)}:\n${lines.join('\n')}`
+  return `Pets in ${await petsRoot($)}:\n${lines.join('\n')}`
 }
 
 async function onNew($: EngineInterface, rest: string): Promise<string> {
   const [name = '', ...look] = rest.split(/\s+/).filter(Boolean)
 
   if (!name || look.length === 0) {
-    return 'Bruk: /pet new <navn> <hvordan det ser ut>, f.eks. /pet new Blub en blå axolotl med flosshatt'
+    return 'Usage: /pet new <name> <what it looks like>, e.g. /pet new Blub a blue axolotl in a top hat'
   }
 
   $.clock.after(0, () => void announceDesign($, name, look.join(' ')))
 
-  return `Tegner ${name} … Det dukker opp når det er ferdig.`
+  return `Drawing ${name} … It shows up when it is done.`
 }
 
 async function announceDesign($: EngineInterface, name: string, look: string): Promise<void> {
   const result = await designPet($, name, look)
   $.ui.toast(
     'pet' in result
-      ? `${result.pet.figure.name} er tegnet: ${result.pet.dir}/pet.json`
-      : `Klarte ikke å tegne ${name}: ${result.error}.`,
+      ? `${result.pet.figure.name} is drawn: ${result.pet.dir}/pet.json`
+      : `Could not draw ${name}: ${result.error}.`,
   )
 }
 
 async function onUse($: EngineInterface, rest: string): Promise<string> {
   if (!rest) {
-    return 'Bruk: /pet use <navn>. /pet list viser hvem som finnes.'
+    return 'Usage: /pet use <name>. /pet list shows who there is.'
   }
 
   const loaded = await findPet($, rest)
 
   if ('error' in loaded) {
-    return `Fant ikke «${rest}»: ${loaded.error}`
+    return `Could not find "${rest}": ${loaded.error}`
   }
 
   await activate($, loaded.pet)
 
-  return `Byttet til ${loaded.pet.figure.name}.`
+  return `Switched to ${loaded.pet.figure.name}.`
 }
 
 async function onName($: EngineInterface, pet: ActivePet, rest: string): Promise<string> {
   if (!rest) {
-    return `Navnet er ${pet.figure.name}.`
+    return `Its name is ${pet.figure.name}.`
   }
 
   const changed = await editFigure($, pet, { name: rest })
 
-  return `Kjæledyret heter nå ${changed.figure.name}.`
+  return `Your pet is now called ${changed.figure.name}.`
 }
 
 async function onPersonality($: EngineInterface, pet: ActivePet, rest: string): Promise<string> {
   if (!rest) {
-    return `Personlighet: ${pet.figure.personality}`
+    return `Personality: ${pet.figure.personality}`
   }
 
   const changed = await editFigure($, pet, { personality: rest })
 
-  return `${changed.figure.name} er nå: ${changed.figure.personality}`
+  return `${changed.figure.name} is now: ${changed.figure.personality}`
 }
 
 async function onLook($: EngineInterface, pet: ActivePet, rest: string): Promise<string> {
   if (!rest) {
     return pet.figure.look
-      ? `Utseende: ${pet.figure.look}\nBruk /pet look <beskrivelse> for å tegne det på nytt.`
-      : 'Bruk: /pet look <beskrivelse>, f.eks. /pet look en pingvin med rødt skjerf'
+      ? `Look: ${pet.figure.look}\nUse /pet look <description> to draw it anew.`
+      : 'Usage: /pet look <description>, e.g. /pet look a penguin with a red scarf'
   }
 
   $.clock.after(0, () => void announceRedraw($, pet, rest))
 
-  return `Tegner ${pet.figure.name} på nytt … Animasjonene tegnes også på nytt etter hvert.`
+  return `Drawing ${pet.figure.name} anew … Its animations are drawn anew as things happen.`
 }
 
 async function announceRedraw($: EngineInterface, pet: ActivePet, look?: string): Promise<void> {
   const result = look ? await redrawPet($, pet, look) : await redrawFromLook($, pet)
   $.ui.toast(
     'pet' in result
-      ? `${result.pet.figure.name} er tegnet på nytt.`
-      : `Klarte ikke å tegne ${pet.figure.name} på nytt: ${result.error}.`,
+      ? `${result.pet.figure.name} is drawn anew.`
+      : `Could not draw ${pet.figure.name} anew: ${result.error}.`,
   )
 }
 
@@ -144,12 +144,12 @@ async function onFacing($: EngineInterface, pet: ActivePet, rest: string): Promi
     const current = pet.figure.facing ?? DEFAULT_FACING
     const lines = Object.entries(FACINGS).map(([key, label]) => `${key === current ? '*' : ' '} ${key}: ${label}`)
 
-    return [`${pet.figure.name} ser:`, ...lines].join('\n')
+    return [`${pet.figure.name} faces:`, ...lines].join('\n')
   }
 
   await editFigure($, pet, { facing: rest })
 
-  return `${pet.figure.name} ser nå ${FACINGS[rest]}.`
+  return `${pet.figure.name} now faces ${FACINGS[rest]}.`
 }
 
 async function onRegenerate($: EngineInterface, rest: string): Promise<string> {
@@ -157,7 +157,7 @@ async function onRegenerate($: EngineInterface, rest: string): Promise<string> {
     const loaded = await findPet($, rest)
 
     if ('error' in loaded) {
-      return `Fant ikke «${rest}»: ${loaded.error}`
+      return `Could not find "${rest}": ${loaded.error}`
     }
 
     const { pet } = loaded
@@ -168,18 +168,18 @@ async function onRegenerate($: EngineInterface, rest: string): Promise<string> {
 
     $.clock.after(0, () => void announceRedraw($, pet))
 
-    return `Tegner ${pet.figure.name} på nytt … Det tar litt tid.`
+    return `Drawing ${pet.figure.name} anew … This takes a moment.`
   }
 
   $.clock.after(0, () => void announceRegeneration($))
 
-  return 'Tegner alle kjæledyrene på nytt, ett om gangen … Det tar litt tid.'
+  return 'Drawing all pets anew, one at a time … This takes a while.'
 }
 
 async function announceRegeneration($: EngineInterface): Promise<void> {
   const { redrawn, failed } = await regenerateAll($)
-  const done = redrawn.length > 0 ? `Tegnet på nytt: ${redrawn.join(', ')}.` : 'Ingen ble tegnet på nytt.'
-  $.ui.toast(failed.length > 0 ? `${done} Klarte ikke: ${failed.join(', ')}.` : done)
+  const done = redrawn.length > 0 ? `Drawn anew: ${redrawn.join(', ')}.` : 'None was drawn anew.'
+  $.ui.toast(failed.length > 0 ? `${done} Failed: ${failed.join(', ')}.` : done)
 }
 
 async function onAnimations($: EngineInterface, pet: ActivePet): Promise<string> {
@@ -188,21 +188,21 @@ async function onAnimations($: EngineInterface, pet: ActivePet): Promise<string>
   const lines = ranked.map(entry => `${String(entry.uses).padStart(3)}×  ${entry.id}: ${entry.description}`)
 
   return catalog.length === 0
-    ? `${pet.figure.name} har ingen animasjoner ennå: de tegnes etter hvert som noe skjer.`
-    : `${catalog.length}/${MAX_CACHED_ANIMATIONS} animasjoner, mest brukt først:\n${lines.join('\n')}`
+    ? `${pet.figure.name} has no animations yet: they are drawn as things happen.`
+    : `${catalog.length}/${MAX_CACHED_ANIMATIONS} animations, most used first:\n${lines.join('\n')}`
 }
 
 async function onClear($: EngineInterface, pet: ActivePet): Promise<string> {
   const count = await clearAnimations($, pet.dir)
 
-  return `Slettet ${count} animasjoner. Nye tegnes fra grunnfiguren.`
+  return `Deleted ${count} animations. New ones are drawn as things happen.`
 }
 
 async function onChat($: EngineInterface, rest: string): Promise<string> {
   const value = Number(rest)
 
   if (!rest || !Number.isFinite(value)) {
-    return 'Bruk: /pet chat <0-100>'
+    return 'Usage: /pet chat <0-100>'
   }
 
   const saved = await changeSettings($, old => ({
@@ -210,7 +210,7 @@ async function onChat($: EngineInterface, rest: string): Promise<string> {
     chattiness: Math.round(Math.min(100, Math.max(0, value))),
   }))
 
-  return `Pratsomhet: ${saved.chattiness}%`
+  return `Chattiness: ${saved.chattiness}%`
 }
 
 async function onLayer($: EngineInterface, rest: string): Promise<string> {
@@ -223,7 +223,7 @@ async function onLayer($: EngineInterface, rest: string): Promise<string> {
 
   await changeSettings($, old => ({ ...old, strollLayer: rest }))
 
-  return `Går nå ${STROLL_LAYERS[rest]}.`
+  return `Now strolls ${STROLL_LAYERS[rest]}.`
 }
 
 async function onPlace($: EngineInterface, rest: string): Promise<string> {
@@ -235,33 +235,33 @@ async function onPlace($: EngineInterface, rest: string): Promise<string> {
   }
 
   if (!isPlace(rest)) {
-    return `Ukjent sted «${rest}». Steder: ${PLACE_KEYS.join(', ')}`
+    return `Unknown place "${rest}". Places: ${PLACE_KEYS.join(', ')}`
   }
 
   await choosePlace($, rest)
 
-  return `Vises nå ${PLACES[rest]}.`
+  return `Now shows ${PLACES[rest]}.`
 }
 
 async function onHide($: EngineInterface, pet: ActivePet): Promise<string> {
   await setHidden($, true)
 
-  return `${pet.figure.name} er skjult. Vis igjen med /pet show.`
+  return `${pet.figure.name} is hidden. Bring it back with /pet show.`
 }
 
 async function onShow($: EngineInterface, pet: ActivePet): Promise<string> {
   await setHidden($, false)
 
-  return `${pet.figure.name} er tilbake.`
+  return `${pet.figure.name} is back.`
 }
 
 async function onStatus($: EngineInterface, pet: ActivePet): Promise<string> {
   const catalog = await readCatalog($, pet.dir)
 
   return [
-    `${pet.figure.name} (${pet.slug}) i ${pet.dir}`,
-    `Personlighet: ${pet.figure.personality}`,
-    `Animasjoner: ${catalog.length}/${MAX_CACHED_ANIMATIONS}`,
+    `${pet.figure.name} (${pet.slug}) in ${pet.dir}`,
+    `Personality: ${pet.figure.personality}`,
+    `Animations: ${catalog.length}/${MAX_CACHED_ANIMATIONS}`,
   ].join('\n')
 }
 
@@ -317,23 +317,8 @@ function dispatch($: EngineInterface, sub: string, pet: ActivePet, rest: string)
 }
 
 const ALIASES: Record<string, string> = {
-  klapp: 'pat',
-  sted: 'place',
-  lag: 'layer',
-  mat: 'feed',
-  ny: 'new',
-  bruk: 'use',
-  navn: 'name',
-  personlighet: 'personality',
-  utseende: 'look',
-  retning: 'facing',
-  regenerer: 'regenerate',
-  animasjoner: 'animations',
-  tøm: 'clear',
-  prat: 'chat',
-  skjul: 'hide',
-  vis: 'show',
-  hjelp: 'help',
+  redraw: 'regenerate',
+  rename: 'name',
 }
 
 export async function runPetCommand($: EngineInterface, args: string): Promise<string> {
@@ -342,10 +327,10 @@ export async function runPetCommand($: EngineInterface, args: string): Promise<s
   const pet = await getActivePet($)
 
   if (!pet) {
-    return 'Kjæledyret er ikke klart ennå.'
+    return 'Your pet is not ready yet.'
   }
 
   const answer = dispatch($, sub, pet, words.join(' ').trim())
 
-  return answer ? await answer : `Ukjent underkommando «${first}».\n${HELP}`
+  return answer ? await answer : `Unknown subcommand "${first}".\n${HELP}`
 }

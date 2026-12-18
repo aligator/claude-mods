@@ -3,12 +3,14 @@ import type { EngineInterface } from 'claude-code'
 import type { CatalogEntry, PetAnimation } from '../../types'
 import { MAX_CACHED_ANIMATIONS } from '../config'
 import { leastValuable, toEntry } from '../domain/animation'
+import { isMomentKind } from '../domain/kinds'
 import { animationPath, animationsDir, catalogPath, readJson, writeJson } from './files'
 
 /**
  * A pet's animation cache: one immutable file per animation, and `index.json`,
  * the catalog of what is there and how often each was used. A catalog that is
- * missing or broken is rebuilt from the files, their counts starting over.
+ * missing or broken is rebuilt from the files, their counts starting over;
+ * animations an older version drew, with no kind of moment, are dropped.
  */
 
 type CatalogFile = { entries: CatalogEntry[] }
@@ -19,7 +21,7 @@ function isEntry(value: unknown): value is CatalogEntry {
   return (
     typeof entry?.id === 'string' &&
     typeof entry.description === 'string' &&
-    Array.isArray(entry.tags) &&
+    isMomentKind(entry.moment) &&
     typeof entry.uses === 'number' &&
     typeof entry.lastUsedAt === 'number'
   )
@@ -36,6 +38,8 @@ async function rebuildCatalog($: EngineInterface, petDir: string): Promise<Catal
     .filter(file => file.kind === 'file' && file.name.endsWith('.json') && file.name !== 'index.json')
     .map(file => file.name.slice(0, -'.json'.length))
   const animations = await Promise.all(ids.map(id => loadAnimation($, petDir, id)))
+  const unusable = ids.filter((_, index) => animations[index] === undefined)
+  await Promise.all(unusable.map(id => $.fs.remove(animationPath(petDir, id)).catch(() => undefined)))
   const entries = animations
     .filter(animation => animation !== undefined)
     .map(animation => toEntry(animation, 0, animation.createdAt))
@@ -48,9 +52,33 @@ async function rebuildCatalog($: EngineInterface, petDir: string): Promise<Catal
 }
 
 export async function readCatalog($: EngineInterface, petDir: string): Promise<CatalogEntry[]> {
-  const raw = (await readJson($, catalogPath(petDir))) as Partial<CatalogFile> | undefined
+  const raw = (await readJson($, catalogPath(petDir))) as { entries?: unknown } | undefined
 
-  return Array.isArray(raw?.entries) ? raw.entries.filter(isEntry) : rebuildCatalog($, petDir)
+  if (!Array.isArray(raw?.entries)) {
+    return rebuildCatalog($, petDir)
+  }
+
+  const entries = raw.entries.filter(isEntry)
+
+  if (entries.length < raw.entries.length) {
+    await dropStale($, petDir, raw.entries, entries)
+  }
+
+  return entries
+}
+
+async function dropStale(
+  $: EngineInterface,
+  petDir: string,
+  all: readonly unknown[],
+  kept: CatalogEntry[],
+): Promise<void> {
+  const keptIds = new Set(kept.map(entry => entry.id))
+  const stale = all
+    .map(entry => (entry as { id?: unknown })?.id)
+    .filter((id): id is string => typeof id === 'string' && !keptIds.has(id))
+  await Promise.all(stale.map(id => $.fs.remove(animationPath(petDir, id)).catch(() => undefined)))
+  await writeCatalog($, petDir, kept)
 }
 
 export async function loadAnimation(
@@ -60,7 +88,7 @@ export async function loadAnimation(
 ): Promise<PetAnimation | undefined> {
   const raw = (await readJson($, animationPath(petDir, id))) as PetAnimation | undefined
 
-  return raw?.id === id && Array.isArray(raw.frames) && raw.frames.length > 0 ? raw : undefined
+  return raw?.id === id && isMomentKind(raw.moment) && Array.isArray(raw.frames) && raw.frames.length > 0 ? raw : undefined
 }
 
 /** Counts one more use of a cached animation and returns it. */

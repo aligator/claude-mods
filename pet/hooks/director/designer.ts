@@ -76,11 +76,11 @@ function toDesign(raw: unknown, name: string, look: string): Design {
   const cells = SIZE.width * SIZE.height
 
   if (Object.keys(palette).length === 0) {
-    return { error: 'svaret hadde ingen gyldige farger' }
+    return { error: 'the reply had no valid colors' }
   }
 
   if (filled < cells * MIN_FILLED) {
-    return { error: `tegningen var nesten tom (${filled} av ${cells} piksler)` }
+    return { error: `the drawing was nearly empty (${filled} of ${cells} pixels)` }
   }
 
   const personality = typeof answer.personality === 'string' ? answer.personality.trim() : ''
@@ -147,7 +147,7 @@ async function askDesigner($: EngineInterface, name: string, look: string, perso
   })
 
   if (!reply.isAnswered) {
-    return { error: `modellen svarte ikke (${reply.reason === 'api-error' ? reply.error : reply.reason})` }
+    return { error: `the model did not answer (${reply.reason === 'api-error' ? reply.error : reply.reason})` }
   }
 
   const parsed = parseReply(reply.text)
@@ -155,7 +155,7 @@ async function askDesigner($: EngineInterface, name: string, look: string, perso
     parsed === undefined
       ? {
           error:
-            reply.usage.output_tokens >= MAX_TOKENS ? 'svaret ble for langt og ble kuttet' : 'svaret var ikke JSON',
+            reply.usage.output_tokens >= MAX_TOKENS ? 'the reply was too long and got cut off' : 'the reply was not JSON',
         }
       : toDesign(parsed, name, look)
 
@@ -177,7 +177,7 @@ export async function designFigure(
   look: string,
   personality?: string,
 ): Promise<Design> {
-  let design: Design = { error: 'ikke forsøkt' }
+  let design: Design = { error: 'not tried' }
 
   for (let attempt = 0; attempt < ATTEMPTS && 'error' in design; attempt += 1) {
     design = await askDesigner($, name, look, personality)

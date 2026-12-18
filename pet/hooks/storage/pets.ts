@@ -44,7 +44,7 @@ export async function findPet($: EngineInterface, query: string): Promise<LoadRe
     pet => pet.name.toLowerCase() === wanted || pet.slug === slugify(query),
   )
 
-  return match ? loadPet($, match.slug) : { error: `no pet is called «${query}»` }
+  return match ? loadPet($, match.slug) : { error: `no pet is called "${query}"` }
 }
 
 export async function loadPet($: EngineInterface, slug: string): Promise<LoadResult> {

@@ -12,17 +12,21 @@ export const DEFAULT_SETTINGS: PetSettings = {
 export const PET_PANE = 'pet'
 export const DIALOG_PANE = 'pet-config'
 export const DEFAULT_PET = { name: 'Pixel', template: 'cat' } as const
-export const DEFAULT_PERSONALITY = 'nysgjerrig, litt frekk, heier alltid på brukeren'
+export const DEFAULT_PERSONALITY = 'curious, a little cheeky, always cheering the user on'
 
 /** Store keys: the person's settings, and the profile an earlier version kept. */
 export const SETTINGS_KEY = 'settings'
 export const LEGACY_PROFILE_KEY = 'profile'
 
 /** The animation cache: how many animations a pet keeps. */
-export const MAX_CACHED_ANIMATIONS = 20
+export const MAX_CACHED_ANIMATIONS = 24
+/** How many animations each kind of moment gets before the pet stops drawing new ones for it. */
+export const PER_MOMENT = 3
+/** A full kind of moment gets one fresh animation, in place of its most played, at most this often. */
+export const REFRESH_EVERY_MS = 15 * 60_000
 
 /** Choosing is small and frequent; drawing a new animation is rare and worth more. */
-export const SELECT_MODEL = 'haiku'
+export const REMARK_MODEL = 'haiku'
 export const GENERATE_MODEL = 'sonnet'
 /** A whole figure with its walk cycle is a long answer. */
 export const DESIGN_TIMEOUT_MS = 120_000
@@ -30,8 +34,6 @@ export const MODEL_TIMEOUT_MS = 45_000
 
 /** How often a calm change of context may ask for a new animation. */
 export const DIRECT_COOLDOWN_MS = 5_000
-/** Below this many cached animations the selector leans towards drawing new ones. */
-export const VARIETY_TARGET = 10
 /** The least share of the figure that must change from frame to frame, on average. */
 export const MIN_MOTION = 0.08
 /** A drawing too still to see is asked for this many times in all. */

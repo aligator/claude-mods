@@ -3,7 +3,7 @@
 A pixel-art companion for [Claude Code](https://claude.com/claude-code), drawn in
 terminal half blocks. You describe a pet, the model draws it, and it reacts to
 what happens in your session with animations it generates on the fly and caches
-(the 20 most used are kept per pet). Its messages are in Norwegian.
+(up to 24 per pet).
 
 - `/pet` opens the settings: name, personality, look, which way it faces, where
   it shows (beside the prompt, a band, a pane, before replies, in the spinner,
@@ -39,19 +39,18 @@ the time to each reset. `/limits` toggles it; it calls no model. See
 The pet calls the model on your account, so it costs tokens on top of your
 session:
 
-- **Choosing an animation**: a short `haiku` call (up to 300 output tokens) at
-  most every 5 seconds, when something happens (a prompt, a tool call, an
-  error, a finished turn), unless the same moment repeats.
-- **Drawing a new animation**: a `sonnet` call (up to 4,000 output tokens) only
-  when no cached animation fits, plus one retry if the drawing barely moves.
-  This is most frequent with a new pet, which is nudged towards new drawings
-  until it has 10, and becomes rare once its cache (20 animations) has filled.
-- **Fidgets** while nothing happens replay cached animations and cost nothing.
+- **Choosing an animation**: no model call; the pet picks from its cache.
+- **Drawing a new animation**: a `sonnet` call (up to 4,000 output tokens, one
+  retry if the drawing barely moves). Each kind of moment gets 3, about 24 per
+  pet, drawn as those moments come up; after that at most one fresh animation
+  every 15 minutes.
+- **Speech**: a short `haiku` call (up to 100 output tokens) only when the pet
+  speaks, as often as `/pet chat` says (35% of moments by default).
 - **Drawing a pet**: a `sonnet` call (up to 8,000 output tokens, retried once
   if it fails) for `/pet new`, `/pet look` and `/pet regenerate`, which redraws
   every pet.
 
-`/pet hide` stops the animation calls; `/pet chat 0` only silences its speech.
+`/pet hide` stops all calls; `/pet chat 0` stops the speech calls.
 
 
 At the prompt of a terminal session:

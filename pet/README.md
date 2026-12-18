@@ -58,21 +58,30 @@ again from its own drawing, giving each a facing and, seen from the side, maybe 
 
 ## Animations
 
-Each moment of the session (a prompt, a tool call, an error, a finished turn,
-a pat, a long quiet) goes to the director. The selector (`haiku`) picks the
-cached animation that fits, or briefs a new one; the generator (`sonnet`) draws
-it from the base figure and the moment's context. The cache keeps 20; past
-that, the least used animation goes first, the longest unused among equals.
-`/pet animations` lists them, `/pet clear` empties the cache.
+Each moment of the session (a greeting, a prompt, a tool call, an error, a
+finished turn, a pat, a treat, a long quiet) is answered with an animation
+drawn for that kind of moment, picked from the cache with no model call, never
+the one just played while there is another.
 
-- **Variety**: the animation just played is never offered again at once, and
-  while a pet has fewer than 10 animations the selector leans towards new ones.
+- **Drawing**: a kind of moment with fewer than 3 animations gets a new one
+  drawn by `sonnet` in the background, from what is going on, the pet's figure
+  and its personality, told to do something sensible in character that reads
+  in a tiny sprite, and different from what it already does in such moments.
+  A kind with none plays the new one as soon as it is drawn.
+- **Fresh ones**: once a kind has 3, at most every 15 minutes a new drawing
+  replaces its most played animation.
 - **Plain motion**: a drawing in which less than 8% of the figure changes from
   frame to frame is asked for once more, then dropped.
 - **Lasting moments**: an animation for a turn at work, or for sleep, plays on
   until the turn ends or the pet wakes (10 minutes at most).
 - **Fidgets**: while nothing happens, every 30 to 90 seconds the pet plays one
-  of its cached animations, never a sleepy one while awake. This asks no model.
+  of its calm animations again. This asks no model.
+- **Speech**: a short remark from `haiku`, asked for only when the pet's
+  chattiness (`/pet chat`) says it speaks. It shows in a bubble beside the
+  prompt, in the band and in the pane; the strolling pet does not speak.
+
+The cache keeps 24 animations; past that, the least used goes first.
+`/pet animations` lists them, `/pet clear` empties the cache.
 
 ## Code
 
@@ -87,7 +96,8 @@ that, the least used animation goes first, the longest unused among equals.
 
 ## Token use
 
-Each moment costs a short `haiku` call to pick an animation (at most every 5
-seconds), and a `sonnet` call when none fits; drawing a pet is one larger
-`sonnet` call; fidgets cost nothing. A full cache makes new drawings rare; `/pet hide` stops the
-calls. See the top-level README for the numbers.
+Choosing an animation costs nothing. Drawing one is a `sonnet` call: about 24
+per pet while each kind of moment fills up to 3, then at most one every 15
+minutes. A remark is a short `haiku` call, as often as `/pet chat` says;
+drawing a pet is one larger `sonnet` call. `/pet hide` stops the calls. See
+the top-level README for the numbers.

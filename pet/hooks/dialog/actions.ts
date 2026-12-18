@@ -109,7 +109,7 @@ export async function switchPet($: EngineInterface, slug: string): Promise<void>
   await refresh($, true)
 }
 
-const DRAWING = 'Tegner …'
+const DRAWING = 'Drawing …'
 
 /** Draws the active pet anew from the look field; its name and personality stay. */
 export async function redrawFromDialog($: EngineInterface, look: string): Promise<void> {
@@ -121,7 +121,7 @@ export async function redrawFromDialog($: EngineInterface, look: string): Promis
   }
 
   if (!look.trim()) {
-    await setStatus($, 'Beskriv hvordan det skal se ut.')
+    await setStatus($, 'Describe what it should look like.')
 
     return
   }
@@ -134,7 +134,7 @@ async function finishRedraw($: EngineInterface, pet: ActivePet, look: string): P
   const result = await redrawPet($, pet, look.trim())
   await setStatus(
     $,
-    'pet' in result ? `${result.pet.figure.name} er tegnet på nytt.` : `Klarte ikke å tegne det: ${result.error}.`,
+    'pet' in result ? `${result.pet.figure.name} is drawn anew.` : `Could not draw it: ${result.error}.`,
   )
   await refresh($, true)
 }
@@ -166,7 +166,7 @@ export async function createFromDialog(
   }
 
   if (!newName.trim() || !newLook.trim()) {
-    await setStatus($, 'Gi det både et navn og en beskrivelse av hvordan det ser ut.')
+    await setStatus($, 'Give it both a name and a description of what it looks like.')
 
     return
   }
@@ -179,7 +179,7 @@ async function finishDesign($: EngineInterface, name: string, look: string): Pro
   const result = await designPet($, name.trim(), look.trim())
 
   if ('error' in result) {
-    await setStatus($, `Klarte ikke å tegne det: ${result.error}.`)
+    await setStatus($, `Could not draw it: ${result.error}.`)
 
     return
   }
@@ -188,7 +188,7 @@ async function finishDesign($: EngineInterface, name: string, look: string): Pro
 
   await typeDraft($, 'newName', '')
   await typeDraft($, 'newLook', '')
-  await setStatus($, `${pet.figure.name} er tegnet og valgt.`)
+  await setStatus($, `${pet.figure.name} is drawn and chosen.`)
   await refresh($, true)
 }
 

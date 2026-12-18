@@ -27,7 +27,8 @@ export type ActivePet = { slug: string; dir: string; figure: PetFigure }
 export type PetAnimation = {
   id: string
   description: string
-  tags: string[]
+  /** The kind of moment it was drawn for, and is played in. */
+  moment: MomentKind
   fps: number
   loops: number
   /** Colors the animation adds to the figure's palette. */
@@ -40,7 +41,7 @@ export type PetAnimation = {
 export type CatalogEntry = {
   id: string
   description: string
-  tags: string[]
+  moment: MomentKind
   uses: number
   lastUsedAt: number
 }

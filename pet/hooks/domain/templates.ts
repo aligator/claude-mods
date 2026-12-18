@@ -6,7 +6,7 @@ export type Template = { label: string; figure: Omit<PetFigure, 'name' | 'person
 
 export const TEMPLATES = {
   cat: {
-    label: 'katt',
+    label: 'cat',
     figure: {
       palette: { b: '#f0a040', p: '#ff9eb5', n: '#e0607e', l: '#ffe2b8', e: '#1c1c22' },
       pixels: [
@@ -24,7 +24,7 @@ export const TEMPLATES = {
     },
   },
   dog: {
-    label: 'hund',
+    label: 'dog',
     figure: {
       palette: { b: '#d9a86c', d: '#7a4a24', k: '#1c1c22', l: '#f3dcb8', p: '#ff7a8a', e: '#1c1c22' },
       pixels: [
@@ -42,7 +42,7 @@ export const TEMPLATES = {
     },
   },
   fox: {
-    label: 'rev',
+    label: 'fox',
     figure: {
       palette: { b: '#f26b1d', w: '#fff4e6', k: '#1c1c22', e: '#1c1c22' },
       pixels: [
@@ -60,7 +60,7 @@ export const TEMPLATES = {
     },
   },
   owl: {
-    label: 'ugle',
+    label: 'owl',
     figure: {
       palette: { b: '#8b5a2b', y: '#ffd23f', o: '#f39c12', l: '#e8cfa6', e: '#1c1c22' },
       pixels: [
@@ -78,7 +78,7 @@ export const TEMPLATES = {
     },
   },
   frog: {
-    label: 'frosk',
+    label: 'frog',
     figure: {
       palette: { b: '#4caf50', l: '#c5e8a0', w: '#ffffff', k: '#1e5a20', e: '#1c1c22' },
       pixels: [
@@ -96,7 +96,7 @@ export const TEMPLATES = {
     },
   },
   penguin: {
-    label: 'pingvin',
+    label: 'penguin',
     figure: {
       palette: { k: '#2c3e50', w: '#f5f7fa', o: '#ff9f1c', e: '#1c1c22' },
       pixels: [
@@ -114,7 +114,7 @@ export const TEMPLATES = {
     },
   },
   ghost: {
-    label: 'spøkelse',
+    label: 'ghost',
     figure: {
       palette: { b: '#e9ecf5', k: '#5b5f97', e: '#1c1c22' },
       pixels: [
@@ -150,7 +150,7 @@ export const TEMPLATES = {
     },
   },
   dragon: {
-    label: 'drage',
+    label: 'dragon',
     figure: {
       palette: { b: '#3fae5a', w: '#f4f1de', k: '#1f5f30', l: '#f7d774', r: '#c0392b', e: '#1c1c22' },
       pixels: [

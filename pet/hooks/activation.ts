@@ -62,7 +62,7 @@ export async function redrawFromLook($: EngineInterface, pet: ActivePet): Promis
   return pet.figure.look ? redrawPet($, pet, pet.figure.look) : { error: NO_LOOK }
 }
 
-export const NO_LOOK = 'har ingen beskrivelse; gi det en med /pet look <utseende>'
+export const NO_LOOK = 'has no description; give it one with /pet look <look>'
 
 /**
  * Every pet drawn again from its description, one after another; a pet with
