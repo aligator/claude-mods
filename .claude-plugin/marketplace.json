@@ -1,5 +1,16 @@
 {
   "name": "claude-pet",
-  "owner": { "name": "aligator" },
-  "plugins": [{ "name": "pet", "source": "./pet" }]
+  "owner": {
+    "name": "aligator"
+  },
+  "plugins": [
+    {
+      "name": "pet",
+      "source": "./pet"
+    },
+    {
+      "name": "matrix",
+      "source": "./matrix"
+    }
+  ]
 }

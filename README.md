@@ -14,6 +14,16 @@ what happens in your session with animations it generates on the fly and caches
 Pets live in `~/.claude/pets/<name>/`: `pet.json` (the base figure) and
 `animations/` (the cache). See [pet/README.md](pet/README.md) for the details.
 
+## matrix
+
+Also in this marketplace: dimmed falling-code rain behind the chat history,
+for the fullscreen layout. `/matrix` toggles it; it calls no model. See
+[matrix/README.md](matrix/README.md).
+
+```
+/plugin install matrix --marketplace aligator/claude-pet
+```
+
 ## Token use
 
 The pet calls the model on your account, so it costs tokens on top of your
