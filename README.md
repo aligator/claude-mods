@@ -32,3 +32,7 @@ claude plugin install pet --marketplace aligator/claude-pet
 
 In the desktop app, where `/plugin` does not run: click + next to the prompt box,
 then Plugins, Add marketplace with `aligator/claude-pet`, then Add plugin.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
