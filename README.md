@@ -1,4 +1,4 @@
-# claude-pet
+# claude-mods
 
 A pixel-art companion for [Claude Code](https://claude.com/claude-code), drawn in
 terminal half blocks. You describe a pet, the model draws it, and it reacts to
@@ -21,7 +21,7 @@ for the fullscreen layout. `/matrix` toggles it; it calls no model. See
 [matrix/README.md](matrix/README.md).
 
 ```
-/plugin install matrix --marketplace aligator/claude-pet
+/plugin install matrix --marketplace aligator/claude-mods
 ```
 
 ## limits
@@ -31,7 +31,7 @@ the time to each reset. `/limits` toggles it; it calls no model. See
 [limits/README.md](limits/README.md).
 
 ```
-/plugin install limits --marketplace aligator/claude-pet
+/plugin install limits --marketplace aligator/claude-mods
 ```
 
 ## Token use
@@ -56,7 +56,7 @@ session:
 At the prompt of a terminal session:
 
 ```
-/plugin install pet --marketplace aligator/claude-pet
+/plugin install pet --marketplace aligator/claude-mods
 ```
 
 Answer `y` to add the marketplace, then pick a scope (user is first; press Enter).
@@ -64,11 +64,11 @@ Answer `y` to add the marketplace, then pick a scope (user is first; press Enter
 From a shell:
 
 ```
-claude plugin install pet --marketplace aligator/claude-pet
+claude plugin install pet --marketplace aligator/claude-mods
 ```
 
 In the desktop app, where `/plugin` does not run: click + next to the prompt box,
-then Plugins, Add marketplace with `aligator/claude-pet`, then Add plugin.
+then Plugins, Add marketplace with `aligator/claude-mods`, then Add plugin.
 
 ## License
 
