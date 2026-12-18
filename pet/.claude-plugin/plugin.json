@@ -1,6 +1,6 @@
 {
   "name": "pet",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "A pixel-art pet beside the prompt whose animations are drawn on the fly from its base figure and what you are doing, and cached.",
   "types": "./types/index.d.ts",
   "license": "MIT"

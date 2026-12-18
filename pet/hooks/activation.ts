@@ -2,7 +2,8 @@ import type { EngineInterface } from 'claude-code'
 
 import type { ActivePet, PetFigure } from '../types'
 import { DEFAULT_PET, LIMITS } from './config'
-import { designFigure } from './director/designer'
+import { designFigure, reviseFigure } from './director/designer'
+import type { Design } from './director/designer'
 import { figureFromTemplate, findTemplate } from './domain/templates'
 import { openPane } from './stage/places'
 import { changeSettings } from './stage/settings'
@@ -38,8 +39,19 @@ export async function redrawPet(
   pet: ActivePet,
   look: string,
 ): Promise<LoadResult> {
-  const design = await designFigure($, pet.figure.name, look, pet.figure.personality)
+  return applyDesign($, pet, await designFigure($, pet.figure.name, look, pet.figure.personality))
+}
 
+/**
+ * The pet's own drawing adjusted as `change` says, the rest of it kept, its
+ * name and personality too; its animations go, as after any redraw.
+ */
+export async function revisePet($: EngineInterface, pet: ActivePet, change: string): Promise<LoadResult> {
+  return applyDesign($, pet, await reviseFigure($, pet.figure, change))
+}
+
+/** Takes a drawing's look, view, colors and pixels for the pet, keeping who it is. */
+async function applyDesign($: EngineInterface, pet: ActivePet, design: Design): Promise<LoadResult> {
   if ('error' in design) {
     return design
   }

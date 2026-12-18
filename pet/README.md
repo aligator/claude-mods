@@ -49,12 +49,18 @@ draws the active pet anew: name and personality stay, its cached animations
 go, as they were drawn from the old figure. `pet.json` keeps the description
 as `look`, and every new animation is told it.
 
+`/pet redraw <change>` adjusts the drawing the pet has instead, such as
+`/pet redraw with a red scarf`: the designer gets every pixel and color of it
+and changes only what you ask, keeping the rest. The change is added to its
+`look`, so a later full redraw keeps it. `/pet redraw` with nothing after it
+draws the active pet anew from its description.
+
 A figure says which way it looks (`facing`: `left`, `right`, `front`); strolling,
 it is mirrored only to walk against that, never when it faces the viewer. For a
 figure seen from the side the designer may draw a `walk` cycle of 2 to 4
 frames, shown while it strolls; one facing the viewer never has one.
 `/pet facing <way>` sets the way by hand; `/pet regenerate` draws every pet
-again from its own drawing, giving each a facing and, seen from the side, maybe a walk.
+again from its description, giving each a facing and, seen from the side, maybe a walk.
 
 ## Animations
 

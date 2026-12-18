@@ -19,7 +19,7 @@ export const register: Register = on => {
     await $.command.register({
       name: 'pet',
       description: 'Your own pixel pet: settings without arguments, or a subcommand',
-      argumentHint: '[pat|feed|place|layer|list|new|use|name|personality|look|facing|regenerate|animations|clear|chat|hide|show|status|help]',
+      argumentHint: '[pat|feed|place|layer|list|new|use|name|personality|look|redraw|facing|regenerate|animations|clear|chat|hide|show|status|help]',
       immediate: true,
     })
     await startPets($)

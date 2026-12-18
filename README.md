@@ -47,8 +47,8 @@ session:
 - **Speech**: a short `haiku` call (up to 100 output tokens) only when the pet
   speaks, as often as `/pet chat` says (35% of moments by default).
 - **Drawing a pet**: a `sonnet` call (up to 8,000 output tokens, retried once
-  if it fails) for `/pet new`, `/pet look` and `/pet regenerate`, which redraws
-  every pet.
+  if it fails) for `/pet new`, `/pet look`, `/pet redraw` and `/pet regenerate`,
+  which redraws every pet.
 
 `/pet hide` stops all calls; `/pet chat 0` stops the speech calls.
 

@@ -1,7 +1,7 @@
 import type { EngineInterface } from 'claude-code'
 
 import type { ActivePet, PetFigure } from '../types'
-import { activate, designPet, editFigure, NO_LOOK, redrawFromLook, redrawPet, regenerateAll } from './activation'
+import { activate, designPet, editFigure, NO_LOOK, redrawFromLook, redrawPet, regenerateAll, revisePet } from './activation'
 import { openDialog } from './dialog/actions'
 import { DEFAULT_FACING, FACINGS, isFacing } from './domain/facing'
 import { PLACES, PLACE_KEYS, STROLL_LAYERS, isPlace, isStrollLayer } from './domain/places'
@@ -25,6 +25,7 @@ const HELP = [
   '/pet name <name>               rename the active pet',
   '/pet personality <text>        describe its personality',
   '/pet look <look>               draw the active pet anew (its animations are cleared)',
+  '/pet redraw [change]           adjust its drawing as you say, the rest kept (none: draw it anew)',
   '/pet facing [left|right|front] which way the figure looks (so it walks the right way)',
   '/pet regenerate [name]         draw one or all pets anew from their description',
   '/pet animations                list the cached animations',
@@ -136,6 +137,31 @@ async function announceRedraw($: EngineInterface, pet: ActivePet, look?: string)
     'pet' in result
       ? `${result.pet.figure.name} is drawn anew.`
       : `Could not draw ${pet.figure.name} anew: ${result.error}.`,
+  )
+}
+
+async function onRedraw($: EngineInterface, pet: ActivePet, change: string): Promise<string> {
+  if (!change) {
+    if (!pet.figure.look) {
+      return `${pet.figure.name} ${NO_LOOK}.`
+    }
+
+    $.clock.after(0, () => void announceRedraw($, pet))
+
+    return `Drawing ${pet.figure.name} anew … This takes a moment.`
+  }
+
+  $.clock.after(0, () => void announceRevision($, pet, change))
+
+  return `Adjusting ${pet.figure.name}: ${change} … Its animations are drawn anew as things happen.`
+}
+
+async function announceRevision($: EngineInterface, pet: ActivePet, change: string): Promise<void> {
+  const result = await revisePet($, pet, change)
+  $.ui.toast(
+    'pet' in result
+      ? `${result.pet.figure.name} is adjusted.`
+      : `Could not adjust ${pet.figure.name}: ${result.error}.`,
   )
 }
 
@@ -291,6 +317,8 @@ function dispatch($: EngineInterface, sub: string, pet: ActivePet, rest: string)
       return onLook($, pet, rest)
     case 'facing':
       return onFacing($, pet, rest)
+    case 'redraw':
+      return onRedraw($, pet, rest)
     case 'regenerate':
       return onRegenerate($, rest)
     case 'animations':
@@ -317,7 +345,6 @@ function dispatch($: EngineInterface, sub: string, pet: ActivePet, rest: string)
 }
 
 const ALIASES: Record<string, string> = {
-  redraw: 'regenerate',
   rename: 'name',
 }
 

@@ -89,7 +89,8 @@ function scriptedModel(on: On, answers: Answers) {
   on('model.complete', (_, e) => {
     asked.prompts.push(String(e.prompt ?? ''))
     const system = String(e.system ?? '')
-    const kind = system.includes('You speak for') ? 'remark' : system.includes('Design a small') ? 'design' : 'generate'
+    const isDesign = system.includes('Design a small') || system.includes('revising an existing character')
+    const kind = system.includes('You speak for') ? 'remark' : isDesign ? 'design' : 'generate'
     asked[kind] += 1
     const answer =
       kind === 'design'
@@ -748,6 +749,32 @@ test('/pet regenerate with a name draws that pet alone again', async ($, on) => 
   expect(asked.prompts.at(-1)).toContain('What it looks like: cat')
   expect(JSON.parse(files.get(`${PETS}/pixel/pet.json`) ?? '{}').facing).toBe('left')
   expect(files.get(`${PETS}/ugla/pet.json`)).toBe(ugla)
+})
+
+test('/pet redraw with a change adjusts the drawing it has, keeping the rest and who it is', async ($, on) => {
+  const clock = mock.clock(on)
+  mock.store(on)
+  const files = memoryFs(on)
+  const entries = [cache(files, 'hops', '#33ff99', 'done')]
+  files.set(`${PETS}/pixel/animations/index.json`, JSON.stringify({ entries }))
+  const asked = scriptedModel(on, QUIET)
+  await start($, on)
+  await clock.settle()
+  const before = JSON.parse(files.get(`${PETS}/pixel/pet.json`) ?? '{}')
+
+  await $.command.run({ ...RUN, args: 'redraw with a red scarf' })
+  await clock.settle()
+  const after = JSON.parse(files.get(`${PETS}/pixel/pet.json`) ?? '{}')
+  const prompt = asked.prompts.at(-1) ?? ''
+
+  expect(asked.design).toBe(1)
+  expect(prompt).toContain(`The figure now:\n${before.pixels.join('\n')}`)
+  expect(prompt).toContain('Change: with a red scarf')
+  expect(after.look).toBe(`${before.look}; with a red scarf`)
+  expect(after.name).toBe(before.name)
+  expect(after.personality).toBe(before.personality)
+  expect(after.pixels).toEqual(DESIGNED.pixels)
+  expect(catalogOf(files).entries).toHaveLength(0)
 })
 
 test('a drawing that fails is asked for once more, and the reply it could not use is kept', async ($, on) => {
